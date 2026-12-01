@@ -14,11 +14,9 @@
     ∩(⍣°$"\"_\""∘ Trim°□)
   )
 
-  GetEnvMap   ↚ |0 memo(map ⊜(∩□ParseKeyValueStr)⊸≠@\n ⍣(&fras ".env"|&fras "../.env"|⍤".env (or ../.env) file does not exist"0)) # map ?
-  GetEnvValue ↚ |1 ⍣(°□get|˜⍤0$".env file does not contain required `_`") ⊙GetEnvMap                                              # value ? key
-  # Aoc guidelines ask that, if one is using an automated method to obtain input, that the User-Agent contain
-  # a way to contact the user (otherwise, they'll get immediately IP-Banned)
-  ReadContactInfo ↚ |0 ⍤"Contact information cannot be empty string" ⊸(±⧻) GetEnvValue"contact"
+  GetEnvMap       ↚ |0 memo(map ⊜(∩□ParseKeyValueStr)⊸≠@\n ⍣(&fras ".env"|&fras "../.env"|⍤".env (or ../.env) file does not exist"0)) # map ?
+  GetEnvValue     ↚ |1 ⍣(°□get|˜⍤0$".env file does not contain required `_`") ⊙GetEnvMap                                              # value ? key
+  ReadContactInfo ↚ |0 ⍤"Contact information cannot be empty string" ⊸(±⧻) GetEnvValue"contact"                                       # We're good citizens that follow the guidelines
   ReadCookie      ↚ |0 ⍤"Session cookie cannot be empty string" ⊸(±⧻) GetEnvValue"session"
   ReadDestPath    ↚ |2 $"_/_-_.txt" ⊓(⍣⍜⇌(⌝⊂@/)∘|∘|(⬚@0↙₋₂ °⋕)) GetEnvValue"cachedInputsPath" # Path ? Year Day
   IsDebugOn       ↚ |0 ⍣(⋅1 get"debug"|0)GetEnvMap                                            # Is debug on <=> DEBUG="literally anything"
@@ -30,10 +28,10 @@
   # Write contents to file, creating its parent directories if they doesn't exist
   MkdirAndWrite ↚ |2.0 &fwa &fmd ⊸(▽⊸(⍜⇌\↥=@/))
 
-  IsAfter               ↚ |2 ≍⇡2 ⍏⊟                                                                   # is ? X Y
+  IsAfterOrEq           ↚ |2 ≍⇡2 ⍏⊟                                                                   # is ? X Y
   CurrDate              ↚ |0 ⊏0_2datetime (-×5 3600) now                                              # Date ?
-  HasDateArrived        ↚ |2 ˜IsAfter CurrDate⊟                                                       # has ? Year Day
-  IsDateAfterEpoch      ↚ |2 IsAfter[2015 0] ⊟                                                        # is ? Year Day
+  HasDateArrived        ↚ |2 ˜IsAfterOrEq CurrDate⊟                                                   # has ? Year Day
+  IsDateAfterEpoch      ↚ |2 IsAfterOrEq[2015 0] ⊟                                                    # is ? Year Day
   AssertPositiveInteger ← |2.0 ⊃(˜⍤ ×⊃(≥₁|≍⊸⌊)|˜⍤ ≍0type) ⤙$"Given _ ('_') is not a positive integer" # ? ValueName x
 
   AssertHasArrived  ↚ |2.0 ⍤$"The year/day \"_/_\" still hasn't arrived!" ◡HasDateArrived                      # ? Year Day
@@ -68,18 +66,16 @@
         (|3 ⟜˜MkdirAndWrite⊙ReadDestPath) # Input ? Input Year Day
       ))
   )
-  # This function was stressing me out (because it's time sensitive) so
-  # i'm writing explicit tests for it
   ┌─╴test
-    ⍤⤙≍1 IsAfter[2024 0 0] [2025 0 0]
-    ⍤⤙≍1 IsAfter[2024 11 30][2025 12 1]
-    ⍤⤙≍0 IsAfter[2025 12 1] [2024 11 30]
-    ⍤⤙≍0 IsAfter[2025 12 2] [2025 12 1]
-    ⍤⤙≍1 IsAfter[2025 12 1] [2025 12 2]
-    ⍤⤙≍0 IsAfter[2025 11 2] [2025 11 1]
-    ⍤⤙≍1 IsAfter[2025 11 1] [2025 11 2]
-    ⍤⤙≍0 IsAfter[2025 12 5] [2024 12 5]
-    ⍤⤙≍1 IsAfter[2024 12 5] [2025 12 5]
+    # This function was stressing me out (because it's time sensitive) so
+    # i'm writing explicit tests for it
+    M! ← ⊃˜(⍤⤙≍)(˜(⍤⤙≍)¬⊙◌) ⊙⊃^˜^ # ? expected X Y
+    M!IsAfterOrEq 1 [2024 0] [2025 0]
+    M!IsAfterOrEq 1 [2024 30][2025 1]
+    M!IsAfterOrEq 1 [2025 1] [2025 2]
+    M!IsAfterOrEq 0 [2025 5] [2024 5]
+    M!IsAfterOrEq 1 [2024 5] [2025 5]
+    ⍤⤙≍1 IsAfterOrEq [2024 5] [2024 5]
 
     ⍤⤙≍∩□₂"a""b" ParseKeyValueStr $ a=b
     ⍤⤙≍∩□₂"a""b" ParseKeyValueStr $ a="b"
@@ -88,6 +84,5 @@
     ⍤⤙≍∩□₂"a""verylong and spaces" ParseKeyValueStr $ a= verylong and spaces
     ⍤⤙≍∩□₂"a"" verylong and spaces " ParseKeyValueStr $ a=" verylong and spaces "
     ⍤⤙≍∩□₂"a""    b  " ParseKeyValueStr $ a="    b  "
-
   └─╴
 └─╴
