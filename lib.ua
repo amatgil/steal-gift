@@ -15,7 +15,7 @@
   )
 
   GetEnvMap   ↚ |0 memo(map ⊜(∩□ParseKeyValueStr)⊸≠@\n ⍣(&fras ".env"|&fras "../.env"|⍤".env (or ../.env) file does not exist"0)) # map ?
-  GetEnvValue ↚ |1 ⍣(°□get|⍤".env file does not contain required `_`"⋅0) ⊙GetEnvMap                                               # value ? key
+  GetEnvValue ↚ |1 ⍣(°□get|˜⍤0$".env file does not contain required `_`") ⊙GetEnvMap                                              # value ? key
   # Aoc guidelines ask that, if one is using an automated method to obtain input, that the User-Agent contain
   # a way to contact the user (otherwise, they'll get immediately IP-Banned)
   ReadContactInfo ↚ |0 ⍤"Contact information cannot be empty string" ⊸(±⧻) GetEnvValue"contact"
