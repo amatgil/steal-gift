@@ -14,9 +14,9 @@
     ∩(⍣°$"\"_\""∘ Trim°□)
   )
 
-  GetEnvMap       ↚ |0 memo(map ⊜(∩□ParseKeyValueStr)⊸≠@\n ⍣(&fras ".env"|&fras "../.env"|⍤".env (or ../.env) file does not exist"0)) # map ?
-  GetEnvValue     ↚ |1 ⍣(°□get|˜⍤0$".env file does not contain required `_`") ⊙GetEnvMap                                              # value ? key
-  ReadContactInfo ↚ |0 ⍤"Contact information cannot be empty string" ⊸(±⧻) GetEnvValue"contact"                                       # We're good citizens that follow the guidelines
+  GetEnvMap       ↚ |0 memo(map ⊜(∩□ParseKeyValueStr)⊸≠@\n ⍣(&fras ".env"|&fras "../.env"|˜⍤0".env (or ../.env) file does not exist")) # map ?
+  GetEnvValue     ↚ |1 ⍣(°□get|˜⍤0$".env file does not contain required `_`") ⊙GetEnvMap                                               # value ? key
+  ReadContactInfo ↚ |0 ⍤"Contact information cannot be empty string" ⊸(±⧻) GetEnvValue"contact"                                        # We're good citizens that follow the guidelines
   ReadCookie      ↚ |0 ⍤"Session cookie cannot be empty string" ⊸(±⧻) GetEnvValue"session"
   ReadDestPath    ↚ |2 $"_/_-_.txt" ⊓(⍣⍜⇌(⌝⊂@/)∘|∘|(⬚@0↙₋₂ °⋕)) GetEnvValue"cachedInputsPath" # Path ? Year Day
   IsDebugOn       ↚ |0 ⍣(⋅1 get"debug"|0)GetEnvMap                                            # Is debug on <=> DEBUG="literally anything"
@@ -34,14 +34,14 @@
   IsDateAfterEpoch      ↚ |2 IsAfterOrEq[2015 0] ⊟                                                    # is ? Year Day
   AssertPositiveInteger ← |2.0 ⊃(˜⍤ ×⊃(≥₁|≍⊸⌊)|˜⍤ ≍0type) ⤙$"Given _ ('_') is not a positive integer" # ? ValueName x
 
-  AssertHasArrived  ↚ |2.0 ⍤$"The year/day \"_/_\" still hasn't arrived!" ◡HasDateArrived                      # ? Year Day
-  AssertAfterEpoch  ↚ |2.0 ⍤$"The year/day \"_/_\" means before the very first aoc problem!" ◡IsDateAfterEpoch # ? Year Day
-  AssertDateIsValid ↚ |2.0 ⊃(AssertHasArrived|AssertAfterEpoch)                                                # ? Year Day
+  AssertHasArrived  ↚ |2.0 ⍤⊃($"The year/day \"_/_\" still hasn't arrived!"|HasDateArrived)                      # ? Year Day
+  AssertAfterEpoch  ↚ |2.0 ⍤⊃($"The year/day \"_/_\" means before the very first aoc problem!"|IsDateAfterEpoch) # ? Year Day
+  AssertDateIsValid ↚ |2.0 ⊃(AssertHasArrived|AssertAfterEpoch)                                                  # ? Year Day
 
   # CleanedRespones ? HttpResponse
   # Checks that the response is 200 and drops that part of the response
   CleanInput ← |1 (
-    ErrStr ← $"Returned:\n\t- Code: _\n\t- Body: _" ⊃(°□⊢|⊡₋₂)⊜□⊸(¬⦷"\r\n")
+    ErrStr ← $"Returned:\n\t- Code: _\n\t- Body: _" ⊃(°□⊢|⊡₋₂)⊜□⊸(¬⚇"\r\n")
     ⍣⌝⊂(˜⍤0 $"Server did not return 200, are the session cookie and Year/Day correct?\n_" ErrStr ◌) "HTTP/1.1 200"
   )
 
@@ -62,7 +62,7 @@
         ◡(|2.0 AssertDateIsValid)
         ◡(|2 FetchInput)                  # Input Year Day ? Year Day
         (|1 CleanInput)                   # Errors if not 200
-        (|1 ↘¯1▽⍜⇌\↧ ¬⊸⦷"\r\n\r\n")       # Drop http fluff
+        (|1 ↘¯1▽⍜⇌\↧ ¬⊸⚇"\r\n\r\n")       # Drop http fluff
         (|3 ⟜˜MkdirAndWrite⊙ReadDestPath) # Input ? Input Year Day
       ))
   )
